@@ -6,7 +6,7 @@ or explicit `--harness <name>`:
   - `antigravity` : Google Antigravity (`PreToolUse`, `force_ask` / `deny` / `allow`)
   - `claude`      : Anthropic Claude Code (`PreToolUse`, `hookSpecificOutput`)
   - `codex`       : OpenAI Codex CLI (`PreToolUse`, incl. `apply_patch` & `Bash`)
-  - `cursor`      : Cursor (`beforeShellExecution` & `preToolUse`, `permission`)
+  - `grok-build`  : Grok Build (formerly Cursor; supports both `.grok/hooks` PascalCase `PreToolUse` and `.cursor/hooks.json` `beforeShellExecution`/`preToolUse`)
   - `gemini`      : Gemini CLI (`BeforeTool`, `decision` + `systemMessage`)
   - `copilot`     : GitHub Copilot (`preToolUse`, `permissionDecision`)
   - `windsurf`    : Windsurf Cascade (`pre_write_code` / `pre_run_command`, exit code `2`)
@@ -35,6 +35,8 @@ SUPPORTED_HARNESSES = (
     "antigravity",
     "claude",
     "codex",
+    "grok-build",
+    "grok",
     "cursor",
     "gemini",
     "copilot",
@@ -56,7 +58,7 @@ PROTECTED_TEST_PATTERNS = (
 GUARDRAIL_META_PATTERNS = (
     re.compile(r"(^|/)\.safety-net/(mode|config\.json)$"),
     re.compile(r"(^|/)hooks\.json$"),
-    re.compile(r"(^|/)\.(claude-plugin|codex|cursor|windsurf|gemini)/"),
+    re.compile(r"(^|/)\.(claude-plugin|codex|grok|build|cursor|windsurf|gemini)/"),
     re.compile(r"(^|/)\.github/(workflows|hooks)/"),
     re.compile(r"(^|/)\.gitlab-ci\.ya?ml$"),
     re.compile(r"(^|/)guard_test_readonly\.py$"),
@@ -84,7 +86,7 @@ SHELL_MUTATION_VERBS = re.compile(
 )
 
 TEST_PATH_MENTION = re.compile(
-    r"(^|[\s'\"=/])((tests?|specs?|__tests__|__snapshots__|golden_corpus|\.safety-net/(mode|config\.json)|hooks\.json|\.github/(workflows|hooks)|\.(codex|cursor|windsurf|gemini|claude-plugin))(/|\b)|[^\s'\"]*(_test\.|_spec\.|\.(test|spec|t)\.[A-Za-z0-9_+]+|(Test|Tests|Spec)\.[A-Za-z0-9_+]+|\.snap|\.approved\.|\.golden))"
+    r"(^|[\s'\"=/])((tests?|specs?|__tests__|__snapshots__|golden_corpus|\.safety-net/(mode|config\.json)|hooks\.json|\.github/(workflows|hooks)|\.(codex|grok|build|cursor|windsurf|gemini|claude-plugin))(/|\b)|[^\s'\"]*(_test\.|_spec\.|\.(test|spec|t)\.[A-Za-z0-9_+]+|(Test|Tests|Spec)\.[A-Za-z0-9_+]+|\.snap|\.approved\.|\.golden))"
 )
 
 PATCH_FILE_HEADER_RES = (
@@ -187,6 +189,13 @@ def read_mode(cwd: str | None, config: dict[str, Any] | None = None) -> str:
 
 def detect_protocol(payload: dict[str, Any], harness_override: str = "auto") -> str:
     if harness_override and harness_override != "auto":
+        if harness_override in {"grok-build", "grok"}:
+            # Grok Build supports BOTH Agents Window (.cursor/hooks.json camelCase) and Terminal UI (.grok/hooks PascalCase)
+            if "conversation_id" in payload or ("command" in payload and "tool_name" not in payload):
+                return "grok-build-window"
+            return "claude"
+        if harness_override == "cursor":
+            return "grok-build-window"
         return harness_override
     if "toolCall" in payload and isinstance(payload["toolCall"], dict):
         return "antigravity"
@@ -197,7 +206,7 @@ def detect_protocol(payload: dict[str, Any], harness_override: str = "auto") -> 
     if payload.get("hook_event_name") == "BeforeTool":
         return "gemini"
     if "conversation_id" in payload or ("command" in payload and "tool_name" not in payload):
-        return "cursor"
+        return "grok-build-window"
     if payload.get("tool_name") == "apply_patch" or "turn_id" in payload:
         return "codex"
     return "claude"
@@ -227,7 +236,7 @@ def _extract_request(payload: dict[str, Any], harness_override: str = "auto") ->
                 targs = {"raw": targs}
         return protocol, tname, targs if isinstance(targs, dict) else {}, cwd
 
-    if protocol == "cursor":
+    if protocol == "grok-build-window":
         if "tool_name" in payload:
             targs = payload.get("tool_input") if isinstance(payload.get("tool_input"), dict) else {}
             return protocol, str(payload.get("tool_name") or ""), targs, cwd
@@ -317,13 +326,13 @@ def _format_response(protocol: str, decision: str, reason: str | None = None) ->
             codex_reason += " (Human approval required: switch via `./scripts/mode_switch.sh spec` for intentional test edits.)"
         return {"decision": "block", "reason": codex_reason}, 0
 
-    if protocol == "cursor":
-        cursor_map = {"allow": "allow", "deny": "deny", "ask": "ask", "force_ask": "ask"}
-        out_cursor: dict[str, Any] = {"permission": cursor_map.get(decision, "ask")}
+    if protocol in {"grok-build-window", "cursor"}:
+        gb_map = {"allow": "allow", "deny": "deny", "ask": "ask", "force_ask": "ask"}
+        out_gb: dict[str, Any] = {"permission": gb_map.get(decision, "ask")}
         if reason:
-            out_cursor["user_message"] = reason
-            out_cursor["agent_message"] = reason
-        return out_cursor, 0
+            out_gb["user_message"] = reason
+            out_gb["agent_message"] = reason
+        return out_gb, 0
 
     if protocol == "gemini":
         if is_allow:

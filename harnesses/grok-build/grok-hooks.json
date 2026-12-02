@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .grok/test-safety-net/scripts/guard_test_readonly.py --harness grok-build",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

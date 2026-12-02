@@ -3,8 +3,8 @@ set -euo pipefail
 
 # Multi-Harness Installer for test-safety-net.
 # Supports ALL mainstream AI Coding Agent Harnesses:
-#   antigravity | claude | codex | cursor | gemini | copilot | windsurf | opencode | cline | roo | universal | all
-# Accepts comma-separated platforms (e.g. `--platform antigravity,codex,cursor,claude`).
+#   antigravity | claude | codex | grok-build (alias: cursor/grok) | gemini | copilot | windsurf | opencode | cline | roo | universal | all
+# Accepts comma-separated platforms (e.g. `--platform antigravity,codex,grok-build,claude`).
 #
 # Usage:
 #   ./scripts/install.sh [--platform LIST] [--target project|global] \
@@ -28,7 +28,7 @@ while [[ $# -gt 0 ]]; do
     --mode)     MODE="$2"; shift 2 ;;
     --dry-run)  DRY_RUN=1; shift ;;
     -h|--help)
-      echo "Usage: $0 [--platform antigravity|claude|codex|cursor|gemini|copilot|windsurf|opencode|cline|roo|universal|all] [--target project|global] [--skills csv] [--mode copy|symlink] [--dry-run] [DEST_REPO]"
+      echo "Usage: $0 [--platform antigravity|claude|codex|grok-build|gemini|copilot|windsurf|opencode|cline|roo|universal|all] [--target project|global] [--skills csv] [--mode copy|symlink] [--dry-run] [DEST_REPO]"
       exit 0 ;;
     *) DEST_REPO="$1"; shift ;;
   esac
@@ -142,23 +142,39 @@ install_one_platform() {
       echo "[install:codex] Skills + PreToolUse hook (Bash|apply_patch) installed at ${root_dir}"
       ;;
 
-    cursor)
-      local root_dir="${DEST_REPO}/.cursor"
-      local script_ref=".cursor/test-safety-net/scripts/guard_test_readonly.py"
+    grok-build|grok|cursor)
+      # Grok Build (formerly Cursor) supports BOTH native `.grok/` (Terminal UI) and `.cursor/` (Agents Window compat)
+      local grok_dir="${DEST_REPO}/.grok"
+      local grok_ref=".grok/test-safety-net/scripts/guard_test_readonly.py"
+      local compat_dir="${DEST_REPO}/.cursor"
+      local compat_ref=".cursor/test-safety-net/scripts/guard_test_readonly.py"
       if [[ "${TARGET}" == "global" ]]; then
-        root_dir="${HOME}/.cursor"
-        script_ref="${root_dir}/test-safety-net/scripts/guard_test_readonly.py"
+        grok_dir="${HOME}/.grok"
+        grok_ref="${grok_dir}/test-safety-net/scripts/guard_test_readonly.py"
+        compat_dir="${HOME}/.cursor"
+        compat_ref="${compat_dir}/test-safety-net/scripts/guard_test_readonly.py"
       fi
-      install_skills_into "${root_dir}/skills"
-      install_dir_or_link "${REPO_ROOT}/scripts" "${root_dir}/test-safety-net/scripts"
+      # 1. Native .grok/ layout
+      install_skills_into "${grok_dir}/skills"
+      install_dir_or_link "${REPO_ROOT}/scripts" "${grok_dir}/test-safety-net/scripts"
       write_hook_with_path \
-        "${REPO_ROOT}/harnesses/cursor/hooks.json" \
-        "${root_dir}/hooks.json" \
+        "${REPO_ROOT}/harnesses/grok-build/grok-hooks.json" \
+        "${grok_dir}/hooks/test-safety-net.json" \
+        ".grok/test-safety-net/scripts/guard_test_readonly.py" \
+        "${grok_ref}"
+      exec_or_echo mkdir -p "${grok_dir}/rules"
+      exec_or_echo cp "${REPO_ROOT}/rules/AGENTS.md" "${grok_dir}/rules/test-safety-net.md"
+      # 2. Agents Window (.cursor/) compatibility layout
+      install_skills_into "${compat_dir}/skills"
+      install_dir_or_link "${REPO_ROOT}/scripts" "${compat_dir}/test-safety-net/scripts"
+      write_hook_with_path \
+        "${REPO_ROOT}/harnesses/grok-build/cursor-hooks.json" \
+        "${compat_dir}/hooks.json" \
         ".cursor/test-safety-net/scripts/guard_test_readonly.py" \
-        "${script_ref}"
-      exec_or_echo mkdir -p "${root_dir}/rules"
-      exec_or_echo cp "${REPO_ROOT}/harnesses/cursor/test-safety-net.mdc" "${root_dir}/rules/test-safety-net.mdc"
-      echo "[install:cursor] Skills + Rules (.mdc) + Hooks installed at ${root_dir}"
+        "${compat_ref}"
+      exec_or_echo mkdir -p "${compat_dir}/rules"
+      exec_or_echo cp "${REPO_ROOT}/harnesses/grok-build/test-safety-net.mdc" "${compat_dir}/rules/test-safety-net.mdc"
+      echo "[install:grok-build] Native .grok/ + Agents Window (.cursor/) Skills, Rules & Hooks installed"
       ;;
 
     gemini)
@@ -254,14 +270,14 @@ install_one_platform() {
       ;;
 
     all)
-      for p in antigravity claude codex cursor gemini copilot windsurf opencode universal; do
+      for p in antigravity claude codex grok-build gemini copilot windsurf opencode universal; do
         install_one_platform "${p}"
       done
       ;;
 
     *)
       echo "Unsupported --platform: ${platform}" >&2
-      echo "Supported: antigravity, claude, codex, cursor, gemini, copilot, windsurf, opencode, cline, roo, universal, all" >&2
+      echo "Supported: antigravity, claude, codex, grok-build (alias: grok, cursor), gemini, copilot, windsurf, opencode, cline, roo, universal, all" >&2
       exit 1 ;;
   esac
 }

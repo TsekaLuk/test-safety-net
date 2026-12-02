@@ -3,7 +3,7 @@
   "hooks": {
     "beforeShellExecution": [
       {
-        "command": "python3 .cursor/test-safety-net/scripts/guard_test_readonly.py --harness cursor",
+        "command": "python3 .cursor/test-safety-net/scripts/guard_test_readonly.py --harness grok-build",
         "timeout": 10,
         "failClosed": false
       }
@@ -11,7 +11,7 @@
     "preToolUse": [
       {
         "matcher": "Shell|Write|Edit|MultiEdit",
-        "command": "python3 .cursor/test-safety-net/scripts/guard_test_readonly.py --harness cursor",
+        "command": "python3 .cursor/test-safety-net/scripts/guard_test_readonly.py --harness grok-build",
         "timeout": 10
       }
     ]

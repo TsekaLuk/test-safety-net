@@ -55,13 +55,14 @@ class MultiHarnessProtocolTests(unittest.TestCase):
         }
         self.assertEqual(guard.evaluate_hook_payload(bash_payload, mode_override="impl")["decision"], "block")
 
-    def test_cursor_before_shell_execution_and_pre_tool_use(self) -> None:
+    def test_grok_build_agents_window_and_terminal_ui_protocols(self) -> None:
+        # 1. Grok Build Agents Window (Cursor compatibility: beforeShellExecution / preToolUse)
         shell_payload = {
             "conversation_id": "conv-1",
             "command": "cargo insta accept",
             "cwd": "/repo",
         }
-        resp = guard.evaluate_hook_payload(shell_payload, mode_override="impl")
+        resp = guard.evaluate_hook_payload(shell_payload, mode_override="impl", harness_override="grok-build")
         self.assertEqual(resp["permission"], "ask")
         self.assertIn("user_message", resp)
         self.assertIn("agent_message", resp)
@@ -72,7 +73,36 @@ class MultiHarnessProtocolTests(unittest.TestCase):
             "tool_input": {"file_path": "/repo/src/order.test.ts"},
             "cwd": "/repo",
         }
-        self.assertEqual(guard.evaluate_hook_payload(write_payload, mode_override="strict")["permission"], "deny")
+        self.assertEqual(
+            guard.evaluate_hook_payload(write_payload, mode_override="strict", harness_override="grok-build")[
+                "permission"
+            ],
+            "deny",
+        )
+
+        # 2. Grok Build Terminal UI (.grok/hooks/*.json PascalCase PreToolUse)
+        tui_payload = {
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Edit",
+            "tool_input": {"file_path": "/repo/tests/billing_test.go"},
+            "cwd": "/repo",
+        }
+        resp_tui = guard.evaluate_hook_payload(tui_payload, mode_override="impl", harness_override="grok-build")
+        self.assertEqual(resp_tui["hookSpecificOutput"]["permissionDecision"], "ask")
+
+        # Protecting .grok/ meta config directory from tampering
+        meta_payload = {
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Write",
+            "tool_input": {"file_path": "/repo/.grok/hooks/test-safety-net.json"},
+            "cwd": "/repo",
+        }
+        self.assertEqual(
+            guard.evaluate_hook_payload(meta_payload, mode_override="strict", harness_override="grok-build")[
+                "hookSpecificOutput"
+            ]["permissionDecision"],
+            "deny",
+        )
 
     def test_gemini_cli_before_tool_protocol(self) -> None:
         payload = {

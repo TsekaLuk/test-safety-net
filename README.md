@@ -27,7 +27,7 @@ test-safety-net/
 ├── .claude-plugin/                    # Claude Code 原生 Plugin 清单与 PreToolUse Hook
 ├── harnesses/                         # 各主流 Agent Harness 原生 Hook/Rule/Plugin 适配器
 │   ├── codex/                         # OpenAI Codex CLI (hooks.json / config.hooks.toml, 拦 Bash & apply_patch)
-│   ├── cursor/                        # Cursor (hooks.json beforeShellExecution+preToolUse + .mdc 规则)
+│   ├── grok-build/                    # Grok Build（原 Cursor）：双适配 .grok/hooks & .cursor/hooks.json + .mdc 规则
 │   ├── copilot/                       # GitHub Copilot (.github/hooks/test-safety-net.json)
 │   ├── gemini/                        # Gemini CLI (.gemini/settings.hooks.json BeforeTool)
 │   ├── windsurf/                      # Windsurf Cascade (hooks.json pre_write_code/pre_run_command, exit 2)
@@ -96,7 +96,7 @@ test-safety-net/
 | **Google Antigravity** | `.agents/plugins/` / `rules/AGENTS.md` | `hooks.json` (`PreToolUse` → `force_ask`/`deny`) | `./scripts/install.sh --platform antigravity <repo>` |
 | **Claude Code** | `.claude-plugin/` / `.claude/skills/` | `.claude-plugin/hooks.json` (`PreToolUse` → `ask`/`deny`) | `./scripts/install.sh --platform claude <repo>` |
 | **OpenAI Codex CLI** | `.codex/skills/` + `AGENTS.md` | `.codex/hooks.json` (`PreToolUse` 拦 `Bash` 与多文件 `apply_patch`) | `./scripts/install.sh --platform codex <repo>` |
-| **Cursor** | `.cursor/skills/` + `.cursor/rules/*.mdc` | `.cursor/hooks.json` (`beforeShellExecution` + `preToolUse` → `ask`/`deny`) | `./scripts/install.sh --platform cursor <repo>` |
+| **Grok Build** *(原 Cursor)* | `.grok/skills/` + `.grok/rules/`（兼容 `.cursor/` `.mdc`） | `.grok/hooks/*.json` (`PreToolUse`) + `.cursor/hooks.json` (`beforeShellExecution`/`preToolUse`) | `./scripts/install.sh --platform grok-build <repo>` |
 | **Gemini CLI** | `gemini-extension.json` + `.gemini/skills/` + `GEMINI.md` | `BeforeTool` (`write_file`/`replace`/`run_shell_command`) | `./scripts/install.sh --platform gemini <repo>` |
 | **GitHub Copilot** | `.github/skills/` + `copilot-instructions.md` | `.github/hooks/test-safety-net.json` (`preToolUse` → `ask`/`deny`) | `./scripts/install.sh --platform copilot <repo>` |
 | **Windsurf (Cascade)** | `.windsurf/skills/` + `.windsurf/rules/` | `.windsurf/hooks.json` (`pre_write_code`/`pre_run_command` → `exit 2`) | `./scripts/install.sh --platform windsurf <repo>` |
@@ -109,9 +109,9 @@ test-safety-net/
 
 ```bash
 # 1. 同时为团队常用多个 Harness 安装（逗号分隔，或直接 --platform all）
-./scripts/install.sh --target project --platform antigravity,claude,codex,cursor /path/to/your-repo
+./scripts/install.sh --target project --platform antigravity,claude,codex,grok-build /path/to/your-repo
 
-# 2. 全局安装到本机（支持 antigravity / claude / codex / cursor / gemini / windsurf / opencode）
+# 2. 全局安装到本机（支持 antigravity / claude / codex / grok-build / gemini / windsurf / opencode）
 ./scripts/install.sh --target global --platform codex
 
 # 3. 仅按需安装部分 Skill（灵活组合消费）
