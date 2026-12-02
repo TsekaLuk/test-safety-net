@@ -1,4 +1,4 @@
-# Five-Layer Testing Architecture (L0–L4) & Six-Language Stack
+# Five-Layer Testing Architecture (L0–L4)
 
 Software defects inhabit five distinct layers. Asking one layer to catch defects belonging to another either misses cross-boundary failures or destroys feedback velocity.
 

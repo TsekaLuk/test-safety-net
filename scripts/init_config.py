@@ -86,6 +86,42 @@ PRESETS: dict[str, dict[str, Any]] = {
         "paths": {"test_globs": ["test/**", "**/*.t.sol"], "src_globs": ["src/**", "contracts/**"]},
         "commands": {"l0_check": "forge build --deny-warnings", "l1_test": "forge test"},
     },
+    "jvm": {
+        "paths": {"test_globs": ["src/test/**", "**/*Test.java", "**/*Test.kt", "**/*Spec.scala"], "src_globs": ["src/main/**"]},
+        "commands": {"l0_check": "./gradlew check", "l1_test": "./gradlew test", "mutation_cmd": "./gradlew pitest"},
+    },
+    "dotnet": {
+        "paths": {"test_globs": ["tests/**", "**/*Tests.cs", "**/*Tests.fs"], "src_globs": ["src/**"]},
+        "commands": {"l0_check": "dotnet build -warnaserror", "l1_test": "dotnet test", "mutation_cmd": "dotnet stryker --break-at 80"},
+    },
+    "ruby": {
+        "paths": {"test_globs": ["spec/**", "test/**", "**/*_spec.rb"], "src_globs": ["lib/**", "app/**"]},
+        "commands": {"l0_check": "bundle exec rubocop", "l1_test": "bundle exec rspec", "l1_flake_cmd": "bundle exec rspec --order rand:{seed}", "mutation_cmd": "bundle exec mutant run"},
+    },
+    "php": {
+        "paths": {"test_globs": ["tests/**", "**/*Test.php"], "src_globs": ["src/**"]},
+        "commands": {"l0_check": "vendor/bin/phpstan analyse --level=max", "l1_test": "vendor/bin/phpunit", "l1_flake_cmd": "vendor/bin/phpunit --order-by=random --random-order-seed={seed}", "mutation_cmd": "vendor/bin/infection --min-msi=80"},
+    },
+    "dart": {
+        "paths": {"test_globs": ["test/**", "**/*_test.dart"], "src_globs": ["lib/**"]},
+        "commands": {"l0_check": "dart analyze --fatal-infos", "l1_test": "dart test", "l1_flake_cmd": "dart test --test-randomize-ordering-seed=random"},
+    },
+    "lua": {
+        "paths": {"test_globs": ["spec/**", "tests/**", "**/*_spec.lua"], "src_globs": ["src/**", "lua/**"]},
+        "commands": {"l0_check": "", "l1_test": "busted"},
+    },
+    "nim": {
+        "paths": {"test_globs": ["tests/**"], "src_globs": ["src/**"]},
+        "commands": {"l0_check": "nim check src/main.nim", "l1_test": "nimble test"},
+    },
+    "julia": {
+        "paths": {"test_globs": ["test/**"], "src_globs": ["src/**"]},
+        "commands": {"l0_check": "", "l1_test": "julia --project=. -e 'using Pkg; Pkg.test()'"},
+    },
+    "move": {
+        "paths": {"test_globs": ["tests/**"], "src_globs": ["sources/**"]},
+        "commands": {"l0_check": "sui move build", "l1_test": "sui move test"},
+    },
     "custom": {
         "paths": {"test_globs": ["tests/**"], "src_globs": ["src/**"]},
         "commands": {"l0_check": "", "l1_test": "", "l1_flake_cmd": "", "mutation_cmd": ""},
@@ -108,6 +144,14 @@ def detect_repo_language(repo: Path) -> str:
         ("stack.yaml", "haskell"),
         ("dune-project", "ocaml"),
         ("foundry.toml", "solidity"),
+        ("pom.xml", "jvm"),
+        ("build.gradle", "jvm"),
+        ("build.gradle.kts", "jvm"),
+        ("Gemfile", "ruby"),
+        ("composer.json", "php"),
+        ("pubspec.yaml", "dart"),
+        ("Move.toml", "move"),
+        ("Project.toml", "julia"),
     )
     for fname, lang in markers:
         if (repo / fname).exists():

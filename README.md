@@ -2,7 +2,7 @@
 
 > **AI Coding 时代的通用化、全语言「五层自动化测试安全网」Skill & Harness 仓库**
 >
-> **支持所有编程语言（含小众语言与内部 DSL），严格遵循「用户习惯优先」**：内置 **Go / Rust / TypeScript / C / C++ / Python** 一等预设，同时开箱适配 **Zig / Elixir / Gleam / Haskell / OCaml / Swift / JVM / .NET / Ruby / PHP / Dart / Nim / Lua / Julia / Solidity / Move** 等 20+ 生态，并通过 `.safety-net/config.json`、TAP/JUnit 通用协议、DOT/JSON 依赖图导入与 **Meta ACH LLM 语义变异兜底**，让任意语言与构建工具（`just` / `make` / `bazel` / `nix`）均可无摩擦接入。
+> **支持所有编程语言（含小众语言与内部 DSL），严格遵循「用户习惯优先」**：所有语言平等适配——内置识别 **Go、Rust、TypeScript/JS、C、C++、Python、Zig、Elixir/Erlang、Gleam、Haskell、OCaml、Swift、Java/Kotlin/Scala、C#/F#、Ruby、PHP、Dart/Flutter、Lua、Nim、Julia、Solidity、Move** 以及 `just` / `make` / `bazel` / `nix` 等构建工具；并通过 `.safety-net/config.json`、TAP/JUnit 通用协议、DOT/JSON 依赖图导入与 **Meta ACH LLM 语义变异兜底**，让任意语言均可无摩擦接入。
 
 ---
 
@@ -58,15 +58,16 @@ test-safety-net/
 
 ---
 
-## 全语言支持机制（用户习惯优先）
+## 全语言平等支持机制（用户习惯优先）
 
-1. **一等预设（Tier-1）**：Go、Rust、TypeScript、C、C++、Python 提供完整 L0 严格模板与开箱脚本。
-2. **扩展与小众语言预设（Tier-2）**：内置识别 Zig、Elixir/Erlang、Gleam、Haskell、OCaml、Swift、Java/Kotlin/Scala、C#/F#、Ruby、PHP、Dart/Flutter、Lua、Nim、Julia、Solidity、Move，以及通用 `just` / `make` / `bazel` / `nix`；完整对照见 [references/04-universal-language-adapters.md](./references/04-universal-language-adapters.md)。
-3. **任意小众语言与内部 DSL 零门槛接入**：
-   - 运行 `python3 ./scripts/init_config.py --repo /path/to/repo --lang custom --l1-cmd "your-test-cmd"` 生成 `.safety-net/config.json`，所有脚本自动优先尊重你的命令、目录通配符与规则；
+本仓库不预设语言等级，所有主流语言、小众语言与自定义 DSL 平等接入，按你的工程习惯驱动：
+
+1. **内置自动识别与预设（20+ 语言 & 通用构建系统）**：开箱识别 **Go、Rust、TypeScript/JS、C、C++、Python、Zig、Elixir/Erlang、Gleam、Haskell、OCaml、Swift、Java/Kotlin/Scala、C#/F#、Ruby、PHP、Dart/Flutter、Lua、Nim、Julia、Solidity、Move**，以及通用 `just` / `make` / `bazel` / `nix`；完整工具对照见 [references/04-universal-language-adapters.md](./references/04-universal-language-adapters.md)。
+2. **自定义声明式配置与零门槛兜底**：
+   - 运行 `python3 ./scripts/init_config.py --repo /path/to/repo --lang <lang|custom> --l1-cmd "<your-test-cmd>"` 生成 `.safety-net/config.json`，所有脚本自动优先尊重你的命令、目录通配符与规则；
    - 测试报告同时支持 **JUnit XML** 与 **TAP**；调用图同时支持 **Graphviz DOT** 与 **JSON 边表**；缺少原生变异测试工具的语言自动切换为 **Meta ACH 双 Agent 语义变异协议**。
 
-### 六大一等预设语言工具矩阵
+### 常见语言工具示例（完整 20+ 语言对照见 [04-universal-language-adapters.md](./references/04-universal-language-adapters.md)）
 
 | 维度 | Go | Rust | TypeScript | Python | C / C++ |
 | :--- | :--- | :--- | :--- | :--- | :--- |

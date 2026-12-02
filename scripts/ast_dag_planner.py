@@ -31,7 +31,6 @@ SKIP_DIRS = {
 }
 
 LANG_DEF_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
-    # Tier-1 6 languages
     ".go": (re.compile(r"^\s*func\s+(?:\([^)]+\)\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*\("),),
     ".rs": (re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)"),),
     ".ts": (
@@ -49,7 +48,6 @@ LANG_DEF_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
     ".c": (re.compile(r"^[A-Za-z_][A-Za-z0-9_\s\*]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\([^;]*\)\s*\{"),),
     ".cc": (re.compile(r"^[A-Za-z_][A-Za-z0-9_:\s\*&<>]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\([^;]*\)\s*(?:const\s*)?\{"),),
     ".cpp": (re.compile(r"^[A-Za-z_][A-Za-z0-9_:\s\*&<>]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\([^;]*\)\s*(?:const\s*)?\{"),),
-    # Extended mainstream & niche languages
     ".zig": (re.compile(r"^\s*(?:pub\s+)?(?:export\s+|inline\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\("),),
     ".gleam": (re.compile(r"^\s*(?:pub\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*\("),),
     ".ex": (re.compile(r"^\s*defp?\s+([A-Za-z_][A-Za-z0-9_?!]*)\s*\("),),

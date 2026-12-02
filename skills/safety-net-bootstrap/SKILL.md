@@ -2,12 +2,13 @@
 name: safety-net-bootstrap
 description: >-
   Audit a repository's automated verification maturity and bootstrap the 5-layer
-  testing safety net (L0-L4) for ANY programming language (including Tier-1 Go,
-  Rust, TypeScript, C, C++, Python and niche/custom languages like Zig, Elixir,
-  Gleam, Haskell, OCaml, Swift, Kotlin, Ruby, PHP, Solidity, or DSLs). Always
-  respects the user's language, build tool, and test runner conventions first via
-  .safety-net/config.json. Do not use for writing individual feature tests (use
-  spec-blind-testing) or debugging a single flaky test (use mutation-and-flake-audit).
+  testing safety net (L0-L4) for ANY programming language equally (Go, Rust,
+  TypeScript, C, C++, Python, Zig, Elixir, Gleam, Haskell, OCaml, Swift, Kotlin,
+  Java, C#, Ruby, PHP, Dart, Lua, Nim, Julia, Solidity, Move, or custom DSLs).
+  Always respects the user's language, build tool, and test runner conventions
+  first via .safety-net/config.json. Do not use for writing individual feature
+  tests (use spec-blind-testing) or debugging a single flaky test (use
+  mutation-and-flake-audit).
 ---
 
 # Safety Net Bootstrap & Maturity Audit
@@ -20,7 +21,7 @@ Assess a codebase's current verification posture and generate a phased, high-ROI
 
 Inspect the repository root, build files, test layout, and git history to determine:
 
-1. **Languages & Toolchain**: Detect primary/secondary languages (Tier-1 presets: Go/Rust/TS/C/C++/Python; Tier-2 & niche languages: Zig, Elixir, Gleam, Haskell, OCaml, Swift, JVM, .NET, Ruby, PHP, Dart, Lua, Nim, Julia, Solidity, Move, Ada, Verilog, or custom DSLs). See [04-universal-language-adapters.md](../../references/04-universal-language-adapters.md) for extended mappings & zero-tooling fallbacks.
+1. **Languages & Toolchain**: Detect primary/secondary languages equally (Go, Rust, TS/JS, C, C++, Python, Zig, Elixir, Gleam, Haskell, OCaml, Swift, JVM, .NET, Ruby, PHP, Dart, Lua, Nim, Julia, Solidity, Move, Ada, Verilog, or custom DSLs). See [04-universal-language-adapters.md](../../references/04-universal-language-adapters.md) for unified mappings & zero-tooling fallbacks.
 2. **Lifecycle type**:
    - **Greenfield** (new repo or <30% core implemented): apply the 5-step native loop.
    - **Brownfield** (existing production codebase, legacy modules, or hardware-coupled code): apply the 6-step incremental replacement loop.

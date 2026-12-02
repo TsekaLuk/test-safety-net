@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Language-agnostic anti-cheat, execution-count floor, and flake-smuggling auditor.
 
-Supports ALL programming languages (Tier-1: Go/Rust/TS/C/C++/Python + any niche or
-custom language via universal text scanning & `.safety-net/config.json` overrides).
+Supports ALL programming languages equally (mainstream, niche, or custom DSLs
+via universal text scanning & `.safety-net/config.json` overrides).
 
 Checks:
   1. Unauthorized test/snapshot diffs against a git base ref (optional).

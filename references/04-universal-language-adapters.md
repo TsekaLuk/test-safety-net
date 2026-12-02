@@ -9,17 +9,20 @@ The 5-layer testing safety net is **language-agnostic by design**. User habits a
 Every script in `scripts/` resolves configuration in strict priority order:
 1. **Explicit CLI override** (`--cmd`, `--edges`, `--dot`, `--tap`, `--junit`)
 2. **Project `.safety-net/config.json`** (generated via `scripts/init_config.py` or edited by hand)
-3. **Built-in auto-detection** (Tier-1 6-language presets + Tier-2 ecosystem presets + generic `just` / `make` / `bazel` / `nix`)
+3. **Built-in auto-detection** (20+ language presets + generic `just` / `make` / `bazel` / `nix`)
 4. **Universal Zero-Tooling Fallbacks** (works on literally any language, including proprietary or emerging DSLs)
 
 ---
 
-## 2. Extended & Niche Language Mapping Reference
-
-*(See `README.md` for the Tier-1 matrix covering Go, Rust, TypeScript, C, C++, and Python.)*
+## 2. Unified Language Mapping Reference (All Languages Equal)
 
 | Language | L0 Strict Guardrail | L1 Hermetic Runner | L3 Snapshot / Golden | L4 PBT / Fuzz | Mutation Tool (or Fallback) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Go** | `golangci-lint` (`staticcheck`, `exhaustive`) | `go test -race -count=1` | `goldie` / `go-snaps` / Playwright | `pgregory.net/rapid` / `go test -fuzz` | `gremlins` / LLM Semantic Mutation |
+| **Rust** | `clippy` (`deny(unwrap_used)`, `pedantic`) | `cargo nextest run` | `insta` / Playwright | `proptest` / `cargo-fuzz` / `turmoil` / `madsim` | `cargo-mutants` |
+| **TypeScript / JS** | `tsc --strict` + `noUncheckedIndexedAccess` + Biome | `vitest run` (or user runner) | `vitest` snapshot / Playwright | `fast-check` | `Stryker` |
+| **Python** | `pyright --strict` + `ruff` + `Pydantic` | `pytest --disable-socket` | `syrupy` / Playwright | `Hypothesis` / `Schemathesis` | `mutmut` / `cosmic-ray` |
+| **C / C++** | `-Wall -Wextra -Werror` + `clang-tidy` + ASan/UBSan/TSan | `ctest` + GoogleTest / Catch2 / Unity | `ApprovalTests.cpp` / Golden Corpus | `RapidCheck` / `libFuzzer` | `mull-cxx` / `dextool` / LLM Semantic |
 | **Zig** | `zig build` (comptime + zero UB) | `zig build test` | File golden diff | `std.testing.fuzz` | LLM Semantic Mutation (Meta ACH) |
 | **Elixir / Erlang** | `mix compile --warnings-as-errors` + Dialyxir | `mix test --seed` | `ExUnit` / `Mneme` | `StreamData` / `PropEr` | `ex_mutate` / LLM Semantic Mutation |
 | **Gleam** | `gleam check` (HM strong types) | `gleam test` | `birdie` (`birdie accept` gated) | `qcheck` | LLM Semantic Mutation |

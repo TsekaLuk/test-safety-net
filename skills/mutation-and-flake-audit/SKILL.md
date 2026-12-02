@@ -39,9 +39,8 @@ Run incremental diff-based mutation testing on changed code (fast PR gate, 15–
 ```
 
 Supported backends auto-detected by the script (or override with `--cmd` / `.safety-net/config.json`):
-- **Tier-1**: Rust (`cargo-mutants`), TypeScript (`Stryker`), Go (`gremlins`), Python (`mutmut`), C/C++ (`mull-cxx`/`dextool`)
-- **Extended**: JVM (`PITest`), .NET (`Stryker.NET`), Ruby (`mutant`), PHP (`Infection`), Solidity (`gambit`)
-- **Niche / Any Language Without a Native Mutation Tool (Meta ACH Semantic Fallback)**: Automatically falls back to **Dual-Agent LLM Semantic Mutation**—an adversarial Fault-Generator Agent injects >=10 realistic semantic bugs into the changed diff hunks, filters equivalent mutants, runs the user's `commands.l1_test`, and enforces `>= 80%` kill rate. Works on **every language without exception**.
+- **Native Syntax Engines**: Rust (`cargo-mutants`), TypeScript/JS (`Stryker`), Go (`gremlins`), Python (`mutmut`), C/C++ (`mull-cxx`/`dextool`), JVM (`PITest`), .NET (`Stryker.NET`), Ruby (`mutant`), PHP (`Infection`), Solidity (`gambit`)
+- **Any Language Without a Native Mutation Tool (Meta ACH Semantic Fallback)**: Automatically falls back to **Dual-Agent LLM Semantic Mutation**—an adversarial Fault-Generator Agent injects >=10 realistic semantic bugs into the changed diff hunks, filters equivalent mutants, runs the user's `commands.l1_test`, and enforces `>= 80%` kill rate. Works on **every language without exception**.
 
 ### Handling Surviving Mutants (Dual-Agent / Meta ACH Pattern)
 For every **Survived Mutant** reported:
