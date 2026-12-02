@@ -1,6 +1,6 @@
 {
   "name": "test-safety-net",
   "description": "Universal 5-layer automated testing safety net (L0-L4), PreToolUse test-protection guard, mutation & flake audits, and AST-DAG legacy migration skills for ALL languages (mainstream, niche & custom runners via .safety-net/config.json).",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "hooks": "./hooks.json"
 }

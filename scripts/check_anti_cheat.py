@@ -35,7 +35,7 @@ ALLOW_MARKER = "safety-net:allow"
 # Skip non-code/binary/lock/docs extensions rather than restricting to a small allowlist,
 # so ANY niche language (.zig, .gleam, .ex, .hs, .ml, .nim, .swift, .kt, .sol, .move, .jl, .lua, .ada, .f90, .sv, ...) is scanned automatically!
 NON_CODE_EXTS = {
-    ".md", ".txt", ".rst", ".adoc", ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg",
+    ".md", ".mdc", ".mdx", ".txt", ".rst", ".adoc", ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg",
     ".xml", ".html", ".htm", ".css", ".scss", ".less", ".svg", ".png", ".jpg", ".jpeg",
     ".gif", ".webp", ".ico", ".pdf", ".zip", ".tar", ".gz", ".tgz", ".wasm", ".bin",
     ".exe", ".dll", ".so", ".dylib", ".a", ".o", ".pyc", ".class", ".jar", ".lock",

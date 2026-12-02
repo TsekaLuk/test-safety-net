@@ -1,0 +1,21 @@
+{
+  "name": "test-safety-net",
+  "version": "1.2.0",
+  "description": "Universal, language-agnostic 5-layer automated testing safety net (L0-L4), BeforeTool test-protection guard, mutation & flake gates, and AST-DAG migration skills.",
+  "contextFileName": "rules/AGENTS.md",
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace|run_shell_command",
+        "hooks": [
+          {
+            "name": "test-safety-net-guard",
+            "type": "command",
+            "command": "python3 ${extensionPath}/scripts/guard_test_readonly.py --harness gemini",
+            "timeout": 10000
+          }
+        ]
+      }
+    ]
+  }
+}

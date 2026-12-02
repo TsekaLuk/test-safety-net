@@ -22,10 +22,17 @@
 ```text
 test-safety-net/
 ├── plugin.json                        # Antigravity 原生 Plugin 清单
-├── .claude-plugin/
-│   ├── plugin.json                    # Claude Code Plugin 兼容清单
-│   └── hooks.json                     # Claude Code PreToolUse Hook 配置
-├── hooks.json                         # Antigravity PreToolUse Hook（默认 force_ask 人工审批）
+├── hooks.json                         # Antigravity 原生 PreToolUse Hook（默认 force_ask）
+├── gemini-extension.json              # Gemini CLI 原生 Extension 清单（含 BeforeTool Hook）
+├── .claude-plugin/                    # Claude Code 原生 Plugin 清单与 PreToolUse Hook
+├── harnesses/                         # 各主流 Agent Harness 原生 Hook/Rule/Plugin 适配器
+│   ├── codex/                         # OpenAI Codex CLI (hooks.json / config.hooks.toml, 拦 Bash & apply_patch)
+│   ├── cursor/                        # Cursor (hooks.json beforeShellExecution+preToolUse + .mdc 规则)
+│   ├── copilot/                       # GitHub Copilot (.github/hooks/test-safety-net.json)
+│   ├── gemini/                        # Gemini CLI (.gemini/settings.hooks.json BeforeTool)
+│   ├── windsurf/                      # Windsurf Cascade (hooks.json pre_write_code/pre_run_command, exit 2)
+│   ├── opencode/                      # OpenCode TypeScript Plugin (tool.execute.before)
+│   └── git/                           # 通用 Git pre-commit 兜底（适配 Cline/Roo/Aider/Amp/任意 Harness）
 ├── rules/
 │   └── AGENTS.md                      # 精简常驻铁律（<80 行，所有 Agent 通用）
 ├── skills/                            # 7 个按工作流场景拆分的原子 Skill（渐进披露）
@@ -80,26 +87,36 @@ test-safety-net/
 
 ---
 
+## 主流 Agent Harness 原生支持矩阵
+
+所有主流 Agent Harness 共享同一套 7 个 `SKILL.md`、精简 `AGENTS.md` 与零依赖 Python/Bash 校验引擎，[guard_test_readonly.py](./scripts/guard_test_readonly.py) 原生识别并输出各平台标准协议：
+
+| Agent Harness | Skills & Rules | 原生 Hook / 拦截机制 | 一键安装命令 |
+| :--- | :--- | :--- | :--- |
+| **Google Antigravity** | `.agents/plugins/` / `rules/AGENTS.md` | `hooks.json` (`PreToolUse` → `force_ask`/`deny`) | `./scripts/install.sh --platform antigravity <repo>` |
+| **Claude Code** | `.claude-plugin/` / `.claude/skills/` | `.claude-plugin/hooks.json` (`PreToolUse` → `ask`/`deny`) | `./scripts/install.sh --platform claude <repo>` |
+| **OpenAI Codex CLI** | `.codex/skills/` + `AGENTS.md` | `.codex/hooks.json` (`PreToolUse` 拦 `Bash` 与多文件 `apply_patch`) | `./scripts/install.sh --platform codex <repo>` |
+| **Cursor** | `.cursor/skills/` + `.cursor/rules/*.mdc` | `.cursor/hooks.json` (`beforeShellExecution` + `preToolUse` → `ask`/`deny`) | `./scripts/install.sh --platform cursor <repo>` |
+| **Gemini CLI** | `gemini-extension.json` + `.gemini/skills/` + `GEMINI.md` | `BeforeTool` (`write_file`/`replace`/`run_shell_command`) | `./scripts/install.sh --platform gemini <repo>` |
+| **GitHub Copilot** | `.github/skills/` + `copilot-instructions.md` | `.github/hooks/test-safety-net.json` (`preToolUse` → `ask`/`deny`) | `./scripts/install.sh --platform copilot <repo>` |
+| **Windsurf (Cascade)** | `.windsurf/skills/` + `.windsurf/rules/` | `.windsurf/hooks.json` (`pre_write_code`/`pre_run_command` → `exit 2`) | `./scripts/install.sh --platform windsurf <repo>` |
+| **OpenCode** | `.agents/skills/` + `AGENTS.md` | `.opencode/plugins/test-safety-net.ts` (`tool.execute.before`) | `./scripts/install.sh --platform opencode <repo>` |
+| **Cline / Roo Code / Aider / Amp / `skills.sh`** | `.agents/skills/` + `.clinerules` / `.roo/rules/` + `AGENTS.md` | `harnesses/git/pre-commit-safety-net.sh` + CI 门禁 | `./scripts/install.sh --platform cline\|roo\|universal <repo>` |
+
+---
+
 ## 快速安装与规模消费
 
-### 方式 1：作为 Antigravity Plugin 安装（推荐，整包启用 Rules + Hooks + Skills）
-
 ```bash
-# 安装到当前项目的 .agents/plugins/test-safety-net（随 Git 共享给全团队）
-./scripts/install.sh --target project --platform antigravity /path/to/your-repo
+# 1. 同时为团队常用多个 Harness 安装（逗号分隔，或直接 --platform all）
+./scripts/install.sh --target project --platform antigravity,claude,codex,cursor /path/to/your-repo
 
-# 或安装到本机全局 ~/.gemini/config/plugins/test-safety-net
-./scripts/install.sh --target global --platform antigravity
-```
+# 2. 全局安装到本机（支持 antigravity / claude / codex / cursor / gemini / windsurf / opencode）
+./scripts/install.sh --target global --platform codex
 
-### 方式 2：作为 Claude Code / Codex / 通用 `.agents/skills` 消费
-
-```bash
-# Claude Code 项目级接入（skills + hooks + CLAUDE.md 引用）
-./scripts/install.sh --target project --platform claude /path/to/your-repo
-
-# 仅按需安装单个或多个 Skill（例如团队只先启用引导与变异审计）
-./scripts/install.sh --target project --skills safety-net-bootstrap,mutation-and-flake-audit /path/to/your-repo
+# 3. 仅按需安装部分 Skill（灵活组合消费）
+./scripts/install.sh --target project --platform codex \
+  --skills safety-net-bootstrap,mutation-and-flake-audit /path/to/your-repo
 ```
 
 ### 测试保护锁模式切换（默认 `impl` = `force_ask` 强制人工审批）

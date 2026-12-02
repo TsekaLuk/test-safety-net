@@ -1,0 +1,13 @@
+---
+description: Universal 5-Layer Automated Testing Safety Net Constitution
+alwaysApply: true
+---
+
+# Test Safety Net Constitution
+
+- Always follow the user's chosen language, build system, test framework, and `.safety-net/config.json` conventions.
+- Untested code is legacy code (Beyoncé Rule). Never declare done until relevant verification layers pass.
+- Encode domain invariants in L0 types; forbid silent escape hatches (`any`, `.unwrap()`, unchecked casts).
+- Keep L1 core logic pure and in-memory (`Functional Core, Imperative Shell` / `Sans-I/O`). Ban `sleep`, `waitForTimeout`, live external calls, hardcoded ports, fixed `/tmp/` paths, and flaky `retry` masks.
+- Never weaken assertions, skip failing tests, auto-update snapshots (`-u`, `--update-snapshots`, `--bless`), or call `exit(0)` in libraries.
+- Follow Bug Ratchet (`1` repro + adjacent boundaries + sibling sweep) and the 3–5 attempt Circuit Breaker.

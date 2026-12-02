@@ -1,0 +1,11 @@
+# Alternative inline configuration for `.codex/config.toml` or `~/.codex/config.toml`
+[features]
+hooks = true
+
+[[hooks.PreToolUse]]
+matcher = "Bash|apply_patch"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "python3 .codex/test-safety-net/scripts/guard_test_readonly.py --harness codex"
+statusMessage = "Checking test-safety-net guardrails..."

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "pre_write_code": [
+      {
+        "command": "python3 .windsurf/test-safety-net/scripts/guard_test_readonly.py --harness windsurf",
+        "show_output": true
+      }
+    ],
+    "pre_run_command": [
+      {
+        "command": "python3 .windsurf/test-safety-net/scripts/guard_test_readonly.py --harness windsurf",
+        "show_output": true
+      }
+    ]
+  }
+}

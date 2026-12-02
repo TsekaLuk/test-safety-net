@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "python3 .cursor/test-safety-net/scripts/guard_test_readonly.py --harness cursor",
+        "timeout": 10,
+        "failClosed": false
+      }
+    ],
+    "preToolUse": [
+      {
+        "matcher": "Shell|Write|Edit|MultiEdit",
+        "command": "python3 .cursor/test-safety-net/scripts/guard_test_readonly.py --harness cursor",
+        "timeout": 10
+      }
+    ]
+  }
+}
