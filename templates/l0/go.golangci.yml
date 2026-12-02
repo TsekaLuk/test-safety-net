@@ -1,0 +1,33 @@
+version: "2"
+
+run:
+  timeout: 3m
+  tests: true
+
+linters:
+  default: none
+  enable:
+    - govet
+    - errcheck
+    - staticcheck
+    - unused
+    - ineffassign
+    - exhaustive
+    - errorlint
+    - bodyclose
+    - noctx
+    - gosec
+    - forbidigo
+  settings:
+    exhaustive:
+      default-signifies-exhaustive: false
+    forbidigo:
+      forbid:
+        - pattern: '^time\.Sleep$'
+          msg: "Avoid hard time.Sleep in core/tests; inject a virtual clock or wait on deterministic channels."
+        - pattern: '^os\.Exit$'
+          msg: "Only main() may call os.Exit; return errors from library packages."
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

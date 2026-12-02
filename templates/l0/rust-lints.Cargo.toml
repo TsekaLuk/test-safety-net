@@ -1,0 +1,17 @@
+# Merge these `[lints]` sections into your workspace Cargo.toml
+# Run: cargo clippy --all-targets -- -D warnings
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+exit = "deny"
+# Allow test modules to use expect/unwrap when explicitly annotated with #[cfg(test)]

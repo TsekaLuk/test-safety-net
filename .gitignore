@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.safety-net/quarantine.json
+.safety-net/junit-*.xml
+node_modules/
+target/
+build/

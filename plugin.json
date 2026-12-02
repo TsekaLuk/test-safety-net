@@ -1,0 +1,5 @@
+{
+  "name": "test-safety-net",
+  "description": "Universal, language-agnostic 5-layer automated testing safety net (L0-L4), PreToolUse test-protection guard, mutation & flake gates, and AST-DAG migration skills for ALL languages (Tier-1 presets: Go, Rust, TypeScript, C, C++, Python; full support for niche languages & custom runners via .safety-net/config.json).",
+  "version": "1.1.0"
+}

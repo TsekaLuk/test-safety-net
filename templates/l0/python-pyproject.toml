@@ -1,0 +1,17 @@
+# Merge into your project's pyproject.toml
+
+[tool.pyright]
+typeCheckingMode = "strict"
+reportUnknownMemberType = "error"
+reportUnknownArgumentType = "error"
+reportUnknownVariableType = "error"
+reportUnnecessaryTypeIgnoreComment = "error"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "S", "PT", "T20"]
+ignore = []
+
+[tool.pytest.ini_options]
+# Physical L1 network isolation via pytest-socket (`pip install pytest-socket`)
+addopts = "--disable-socket --strict-markers --strict-config"
+testpaths = ["tests"]

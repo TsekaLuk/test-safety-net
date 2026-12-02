@@ -1,0 +1,31 @@
+{
+  "language": "auto",
+  "mode": "impl",
+  "paths": {
+    "test_globs": ["tests/**", "**/*_test.*", "**/*.test.*", "**/*.spec.*"],
+    "src_globs": ["src/**", "lib/**"],
+    "snapshot_globs": ["**/*.snap", "**/*.golden", "**/*.approved.*", "tests/golden_corpus/**"],
+    "extra_protected_globs": [],
+    "exclude_globs": []
+  },
+  "commands": {
+    "l0_check": "",
+    "l1_test": "",
+    "l1_flake_cmd": "",
+    "l2_contract": "",
+    "l3_e2e": "",
+    "l4_pbt": "",
+    "l4_dst": "",
+    "mutation_cmd": "",
+    "callgraph_export": ""
+  },
+  "rules": {
+    "min_mutation_score": 80,
+    "flake_count": 100,
+    "quarantine_sla_hours": 72,
+    "custom_snapshot_update_patterns": [],
+    "custom_sleep_patterns": [],
+    "custom_exit_zero_patterns": [],
+    "custom_fn_def_patterns": []
+  }
+}

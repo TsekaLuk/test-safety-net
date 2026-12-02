@@ -1,0 +1,111 @@
+# Reusable 5-Layer Safety Net CI Pipeline (PR Gate + 03:00 Nightly Deep Verification)
+# Adapt language steps for Go, Rust, TypeScript, Python, or C/C++.
+
+name: Test Safety Net
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    # Nightly 03:00 UTC (adjust for team timezone): L4 PBT/DST + core full mutation
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+env:
+  # Set to trunk's baseline executed test count to block sys.exit(0) / truncated runs
+  MIN_EXECUTED_TESTS: "100"
+  MIN_MUTATION_SCORE: "80"
+
+jobs:
+  pr-safety-gate:
+    name: "L0-L3 + Anti-Cheat + Diff Mutation Gate"
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 1. Anti-cheat static scan (replace path with installed plugin location)
+      - name: Anti-Cheat Static & Unauthorized Test Diff Check
+        run: |
+          python3 .agents/plugins/test-safety-net/scripts/check_anti_cheat.py \
+            --repo . \
+            --scan-only
+
+      # 2. L0 Static Guardrails (enable matching language block)
+      - name: L0 Static Check (Example Multi-Lang Hooks)
+        run: |
+          if [ -f go.mod ]; then golangci-lint run ./...; fi
+          if [ -f Cargo.toml ]; then cargo clippy --all-targets -- -D warnings; fi
+          if [ -f package.json ]; then npx tsc --noEmit && npx biome check .; fi
+          if [ -f pyproject.toml ]; then pyright && ruff check .; fi
+          if [ -f CMakeLists.txt ]; then cmake --preset strict-asan-ubsan && cmake --build --preset strict-asan-ubsan; fi
+
+      # 3. L1 Hermetic Small Tests (zero retry; emit JUnit XML for count floor & quarantine)
+      - name: L1 Hermetic Suite + JUnit Execution Count Floor
+        run: |
+          mkdir -p .safety-net
+          # Example: emit .safety-net/junit.xml from your language runner
+          # Go:     gotestsum --junitfile .safety-net/junit.xml -- -race -count=1 ./...
+          # Rust:   cargo nextest run --profile ci  (configured for JUnit XML)
+          # TS:     npx vitest run --retry 0 --reporter=junit --outputFile=.safety-net/junit.xml
+          # Python: pytest --disable-socket --junitxml=.safety-net/junit.xml
+          # C/C++:  ctest --preset strict-asan-ubsan --output-junit .safety-net/junit.xml
+          echo "Configure your L1 runner to emit .safety-net/junit.xml"
+
+      - name: Enforce Execution Floor & Update Flake Quarantine
+        if: hashFiles('.safety-net/junit.xml') != ''
+        run: |
+          python3 .agents/plugins/test-safety-net/scripts/check_anti_cheat.py \
+            --repo . \
+            --junit .safety-net/junit.xml \
+            --min-tests "${MIN_EXECUTED_TESTS}"
+          python3 .agents/plugins/test-safety-net/scripts/quarantine_tracker.py \
+            ingest --commit "${{ github.sha }}" --junit .safety-net/junit.xml
+
+      # 4. Incremental Diff Mutation Testing (>= 80%)
+      - name: Incremental Diff Mutation Gate
+        run: |
+          .agents/plugins/test-safety-net/scripts/mutation_diff.sh \
+            --base "origin/${{ github.base_ref || 'main' }}" \
+            --min-score "${MIN_MUTATION_SCORE}"
+
+  heldout-blind-gate:
+    name: "15% External Held-Out Verification (Isolated)"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Check out private/external held-out repository using scoped deploy token
+      # - uses: actions/checkout@v4
+      #   with:
+      #     repository: your-org/your-repo-heldout-tests
+      #     token: ${{ secrets.HELDOUT_READ_TOKEN }}
+      #     path: .heldout
+      - name: Run Sanitized Held-Out Verification
+        run: |
+          if [ -d .heldout ]; then
+            .agents/plugins/test-safety-net/templates/heldout/run_heldout.sh .heldout
+          else
+            echo "Optional: mount external 15% held-out repo at .heldout to prevent test overfitting."
+          fi
+
+  nightly-l4-and-mutation:
+    name: "Nightly 03:00 L4 PBT/DST & Core Mutation Patrol"
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run High-Volume L4 PBT & Multi-Seed DST
+        run: |
+          echo "Run 10,000+ PBT cases & 100,000+ DST random seeds; archive any failing SEED artifact."
+          # Rust:   PROPTEST_CASES=10000 cargo nextest run --features dst
+          # TS:     FC_NUM_RUNS=10000 npx vitest run tests/pbt
+          # Python: pytest --hypothesis-profile=nightly tests/pbt
+          # Go:     go test -fuzz=Fuzz -fuzztime=10m ./...
+      - name: Quarantine 72h SLA Audit
+        run: |
+          if [ -f .safety-net/quarantine.json ]; then
+            python3 .agents/plugins/test-safety-net/scripts/quarantine_tracker.py report --sla-hours 72
+          fi
